@@ -27,6 +27,15 @@ export const tokenController = {
 };
 
 export async function tokenRoutes(fastify: FastifyInstance) {
+  /**
+   * GET /verify/:address
+   * Verifies whether a token contract address is on the verified allowlist and
+   * returns its associated risk level.
+   *
+   * @param request - Incoming Fastify request. Params: `address` — token contract address.
+   * @param reply - Fastify reply object.
+   * @returns Object with `isVerified` boolean and `riskLevel` ("LOW" | "HIGH").
+   */
   fastify.get("/verify/:address", {
     schema: {
       description: "Verify if a token contract address is verified and check its risk level",

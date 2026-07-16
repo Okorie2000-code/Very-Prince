@@ -22,6 +22,18 @@ export const webhookRoutes: FastifyPluginAsync = async (fastify) => {
     (request as any).user = { publicKey: token };
   });
 
+  /**
+   * GET /
+   * Returns the webhook configuration for an organisation.
+   *
+   * Requires Bearer token authentication. The caller must be an admin of the
+   * organisation. The webhook secret is masked in this response; use GET /reveal
+   * to retrieve the plain-text secret.
+   *
+   * @param request - Incoming Fastify request. Route param: `orgId`.
+   * @param reply - Fastify reply object.
+   * @returns Webhook URL and a flag indicating whether a secret is configured.
+   */
   fastify.get("/", async (request, reply) => {
     const { orgId } = request.params as { orgId: string };
     const user = (request as any).user;
@@ -53,6 +65,18 @@ export const webhookRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
+  /**
+   * POST /
+   * Creates or updates the webhook configuration for an organisation.
+   *
+   * Requires Bearer token authentication. The caller must be an admin of the
+   * organisation. A new HMAC secret is generated automatically when the URL
+   * is first set.
+   *
+   * @param request - Incoming Fastify request. Route param: `orgId`. Body: `{ url }`.
+   * @param reply - Fastify reply object.
+   * @returns Updated webhook configuration object.
+   */
   fastify.post("/", async (request, reply) => {
     const { orgId } = request.params as { orgId: string };
     const user = (request as any).user;
@@ -74,6 +98,17 @@ export const webhookRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
+  /**
+   * GET /deliveries
+   * Returns the delivery history for the organisation's webhook.
+   *
+   * Requires Bearer token authentication. The caller must be an admin of the
+   * organisation.
+   *
+   * @param request - Incoming Fastify request. Route param: `orgId`.
+   * @param reply - Fastify reply object.
+   * @returns Array of past webhook delivery records, or an empty array if none exist.
+   */
   fastify.get("/deliveries", async (request, reply) => {
     const { orgId } = request.params as { orgId: string };
     const user = (request as any).user;
@@ -94,6 +129,17 @@ export const webhookRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
+  /**
+   * POST /test
+   * Sends a test payload to the organisation's configured webhook URL.
+   *
+   * Requires Bearer token authentication. The caller must be an admin of the
+   * organisation. Useful for verifying webhook connectivity and payload format.
+   *
+   * @param request - Incoming Fastify request. Route param: `orgId`.
+   * @param reply - Fastify reply object.
+   * @returns Result of the test delivery attempt, including HTTP status received.
+   */
   fastify.post("/test", async (request, reply) => {
     const { orgId } = request.params as { orgId: string };
     const user = (request as any).user;
@@ -114,6 +160,18 @@ export const webhookRoutes: FastifyPluginAsync = async (fastify) => {
     }
   });
 
+  /**
+   * GET /reveal
+   * Returns the plain-text HMAC signing secret for the organisation's webhook.
+   *
+   * Requires Bearer token authentication. The caller must be an admin of the
+   * organisation. Use this endpoint sparingly; the secret should be stored
+   * securely by the caller and not requested on every page load.
+   *
+   * @param request - Incoming Fastify request. Route param: `orgId`.
+   * @param reply - Fastify reply object.
+   * @returns Object containing the plain-text webhook secret.
+   */
   fastify.get("/reveal", async (request, reply) => {
     const { orgId } = request.params as { orgId: string };
     const user = (request as any).user;

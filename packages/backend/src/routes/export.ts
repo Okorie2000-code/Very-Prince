@@ -43,6 +43,21 @@ interface ExportRecord {
 }
 
 export const exportRoutes: FastifyPluginAsync = async (fastify) => {
+  /**
+   * GET /payouts/:address
+   * Exports payout history for a given Stellar wallet address.
+   *
+   * Returns either a CSV file (suitable for accounting tools such as QuickBooks)
+   * or a JSON document depending on the `type` query parameter. An optional date
+   * range can be applied via `startDate` / `endDate`.
+   *
+   * @param request - Incoming Fastify request.
+   *   - Params: `address` — Stellar public key (G..., 56 chars).
+   *   - Query: `type` ("csv" | "json"), `startDate` (ISO datetime, optional),
+   *     `endDate` (ISO datetime, optional).
+   * @param reply - Fastify reply object.
+   * @returns CSV file download or JSON document containing payout records.
+   */
   fastify.get<{
     Params: z.infer<typeof AddressParamsSchema>;
     Querystring: z.infer<typeof ExportQuerySchema>;

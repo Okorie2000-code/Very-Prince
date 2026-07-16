@@ -6,6 +6,22 @@ const sseConnections = new Set<any>();
 export { emitSSEEvent };
 
 export const eventsRoutes: FastifyPluginAsync = async (fastify) => {
+  /**
+   * GET /stream
+   * Opens a Server-Sent Events (SSE) stream for real-time event updates.
+   *
+   * The connection sends an initial `connected` event followed by periodic
+   * `heartbeat` events every 30 seconds to keep the connection alive. The
+   * server pushes contract events (e.g. payout allocations, org funding) to
+   * all active SSE clients via {@link emitSSEEvent}.
+   *
+   * Rate-limited to 10 new connections per minute to prevent abuse.
+   *
+   * @param request - Incoming Fastify request. Listens on `close` to clean up
+   *   the connection and heartbeat interval.
+   * @param reply - Fastify reply object used to write raw SSE frames.
+   * @returns An open SSE stream (reply is not finalised until the client disconnects).
+   */
   fastify.get(
     '/stream',
     {

@@ -10,6 +10,18 @@ export interface HealthResponse {
 }
 
 export const healthRoutes: FastifyPluginAsync = async (fastify) => {
+  /**
+   * GET /
+   * Health check endpoint — reports whether the API process is running.
+   *
+   * This endpoint is exempt from rate limiting so monitoring tools can poll
+   * it without being throttled.
+   *
+   * @param _request - Incoming Fastify request (unused).
+   * @param reply - Fastify reply object.
+   * @returns Object containing status ("ok"), API version, current ISO timestamp,
+   *   and process uptime in seconds.
+   */
   fastify.get(
     "/",
     {

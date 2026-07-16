@@ -11,6 +11,18 @@ let tvlCache: CacheEntry<Awaited<ReturnType<typeof statsController.getTVL>>> | n
 const CACHE_TTL_MS = 60 * 1000;
 
 export const statsRoutes: FastifyPluginAsync = async (fastify) => {
+  /**
+   * GET /global
+   * Returns aggregated global statistics across all registered organisations.
+   *
+   * Results are served from an in-process 60-second cache to avoid hammering
+   * the database on burst traffic.
+   *
+   * @param _request - Incoming Fastify request (unused).
+   * @param reply - Fastify reply object.
+   * @returns Global stats including total organisations, total funded XLM/stroops,
+   *   and total claimed XLM/stroops, plus cache metadata.
+   */
   fastify.get(
     '/global',
     {
@@ -48,6 +60,17 @@ export const statsRoutes: FastifyPluginAsync = async (fastify) => {
     }
   );
 
+  /**
+   * GET /tvl
+   * Returns the current Total Value Locked (TVL) across all organisation budgets.
+   *
+   * Results are served from an in-process 60-second cache. Accepts an optional
+   * `format` query parameter to control numeric formatting.
+   *
+   * @param request - Incoming Fastify request. Optional query: `format` ("full" | "short").
+   * @param reply - Fastify reply object.
+   * @returns TVL in USD and the timestamp of the last update.
+   */
   fastify.get(
     '/tvl',
     {
@@ -87,6 +110,15 @@ export const statsRoutes: FastifyPluginAsync = async (fastify) => {
     }
   );
 
+  /**
+   * GET /top-maintainers
+   * Returns a ranked list of maintainers ordered by total earnings.
+   *
+   * @param _request - Incoming Fastify request (unused).
+   * @param reply - Fastify reply object.
+   * @returns Array of top maintainers with address, total earnings in XLM/stroops,
+   *   and count of organisations they have assisted.
+   */
   fastify.get(
     '/top-maintainers',
     {

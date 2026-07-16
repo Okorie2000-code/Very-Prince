@@ -2,6 +2,18 @@ import type { FastifyPluginAsync } from 'fastify';
 import { analyticsController } from '../controllers/analyticsController.js';
 
 export const analyticsRoutes: FastifyPluginAsync = async (fastify) => {
+  /**
+   * GET /leaderboard
+   * Returns a ranked leaderboard of wallets ordered by total USD volume.
+   *
+   * Results are derived from indexed transaction data. Rate-limited to
+   * 30 requests per minute.
+   *
+   * @param _request - Incoming Fastify request (unused).
+   * @param reply - Fastify reply object.
+   * @returns Array of leaderboard entries, each with rank, wallet address,
+   *   truncated address, and total volume in USD.
+   */
   fastify.get(
     '/leaderboard',
     {
